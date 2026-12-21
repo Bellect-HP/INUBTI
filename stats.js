@@ -1,6 +1,6 @@
 /* INUBTI: 統計のための記録（名前は送らない） */
 (function(){
-var EP='/api/log';
+var EP=/\.pages\.dev$/.test(location.hostname)?'/api/log':'https://inubti.pages.dev/api/log';
 var off=location.protocol==='file:'||/[?&]demo=/.test(location.search)||!/(^|\.)inubti\.jp$|\.pages\.dev$/.test(location.hostname);
 function sid(){
   try{var s=sessionStorage.getItem('inubti.sid');if(!s){s=Math.random().toString(36).slice(2,10)+Date.now().toString(36);sessionStorage.setItem('inubti.sid',s);}return s;}catch(e){return '';}
@@ -11,7 +11,7 @@ function send(ev,data){
   try{
     var body=JSON.stringify(Object.assign({ev:ev,sid:sid(),page:page()},data||{}));
     if(navigator.sendBeacon&&navigator.sendBeacon(EP,new Blob([body],{type:'text/plain'})))return;
-    fetch(EP,{method:'POST',body:body,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});
+    fetch(EP,{method:'POST',body:body,keepalive:true,mode:'no-cors',headers:{'Content-Type':'text/plain'}}).catch(function(){});
   }catch(e){}
 }
 var started={};
