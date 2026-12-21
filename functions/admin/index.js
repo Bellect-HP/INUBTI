@@ -1,7 +1,6 @@
 // INUBTI 管理画面（社内用）：集計の一覧
-import { ensure, TALENTS, BEHAVIORS, LABEL } from '../_lib/db.js';
+import { ensure, TALENTS, BEHAVIORS, LABEL, NAMES } from '../_lib/db.js';
 
-const NAMES = {"ALSB":"みんなを引っぱる勇者","ALSD":"がんばり屋の騎士見習い","ALFB":"全力の戦士","ALFD":"あまえんぼうの踊り子","AISB":"孤高の狩人","AISD":"こだわりの鍛冶屋","AIFB":"気ままな海賊","AIFD":"気まぐれな吟遊詩人","CLSB":"おだやかな王様","CLSD":"気づかい上手な錬金術師","CLFB":"ほんわかギルドの受付嬢","CLFD":"くっつき上手なヒーラー","CISB":"クールな賢者","CISD":"物静かな魔法使い","CIFB":"お昼寝好きの魔王","CIFD":"ひかえめな森の妖精"};
 const PAGE = { index: 'TOP', free: '無料の鑑定', result: '無料の結果', dna: 'DNAの鑑定', 'result-dna': 'DNAの結果', kit: '検査キット', types: '王国の住人たち', faq: 'よくある質問', privacy: 'プライバシーポリシー', terms: '利用上の注意' };
 const TALENT_W = ['非常に高い', '高い', '標準的'];
 const BEH_W = ['よくある', 'ときどき', 'まれに'];
@@ -77,7 +76,7 @@ table{border-collapse:collapse;width:100%}
 .grid td{position:relative;min-width:70px}.cellbar{position:absolute;left:0;top:4px;bottom:4px;background:#FFE7A3;border-radius:3px;z-index:0}.grid td span:last-child{position:relative}
 .grid.small td{min-width:0}
 .none{color:#8A7E70;margin:0}
-.dl a{display:inline-block;background:#24316B;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;margin:0 8px 8px 0;font-weight:700}
+.dlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.dl a{display:flex;flex-direction:column;gap:6px;background:#24316B;color:#fff;text-decoration:none;padding:14px 16px;border-radius:12px}.dl a b{font-size:15px}.dl a b:after{content:'  ↓';color:#FFD23F}.dl a span{font-size:12px;line-height:1.6;color:#C9D3FF}.dl a:hover{background:#2F3E85}
 .daily td,.daily th{padding:5px 8px;border-bottom:1px solid #EEE7DC;text-align:right;font-size:13px}.daily th:first-child,.daily td:first-child{text-align:left}
 .foot{font-size:12px;color:#6B5E50}
 </style></head><body>
@@ -106,8 +105,13 @@ ${card('シェア画像', sum('share_open'), '保存 ' + sum('share_save') + '�
 <section><h2>ウルフスコア（入力 ${wolf.n || 0}件・平均 ${wolf.avg == null ? '―' : wolf.avg + '%'}）</h2>${bars([{ label: '★1（50%未満）', n: wolf.a || 0 }, { label: '★2（50〜85%）', n: wolf.b || 0 }, { label: '★3（85%以上）', n: wolf.c || 0 }], wolf.n || 0, '#7A6A5A')}</section>
 <section><h2>ページごとの表示数</h2>${bars(pages.map(r => ({ label: PAGE[r.page] || r.page, n: r.n })), pages.reduce((s, r) => s + r.n, 0), '#8CA0D8')}</section>
 </div>
-<section class="dl"><h2>データのダウンロード（すべての期間・CSV）</h2><a href="/admin/export?t=results">鑑定結果（1件ずつ）</a><a href="/admin/export?t=events">動きの記録</a>
-<p class="foot">名前は記録していません。訪問IDは、ブラウザを閉じると変わる一時的な番号です。</p></section>
+<section class="dl"><h2>データのダウンロード（CSV・すべての期間）</h2>
+<div class="dlgrid">
+<a href="/admin/export?t=dna"><b>DNAの鑑定結果</b><span>1件＝1行。役・称号・犬種・ウルフスコアと、18項目の検査結果（「非常に高い」など）</span></a>
+<a href="/admin/export?t=free"><b>無料の鑑定結果</b><span>1件＝1行。役・犬種と、12問それぞれの答え（「まだ行ける！と帰りたがらない（とても）」など）</span></a>
+<a href="/admin/export?t=events"><b>動きの記録</b><span>ページを見た・鑑定を始めた／終えた・キットのページへ進んだ・シェアした、の記録</span></a>
+</div>
+<p class="foot">Excelやスプレッドシートでそのまま開けます。名前は記録していません。訪問IDは、ブラウザを閉じると変わる一時的な番号です。</p></section>
 </main></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
