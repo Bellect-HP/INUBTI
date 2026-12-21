@@ -1,5 +1,5 @@
 // INUBTI 管理画面（社内用）：集計の一覧
-import { ensure, TALENTS, BEHAVIORS, LABEL, NAMES } from '../_lib/db.js';
+import { ensure, TALENTS, BEHAVIORS, LABEL, NAMES, QUIZ } from '../_lib/db.js';
 
 const PAGE = { index: 'TOP', free: '無料の鑑定', result: '無料の結果', dna: 'DNAの鑑定', 'result-dna': 'DNAの結果', kit: '検査キット', types: '王国の住人たち', faq: 'よくある質問', privacy: 'プライバシーポリシー', terms: '利用上の注意' };
 const TALENT_W = ['非常に高い', '高い', '標準的'];
@@ -20,8 +20,13 @@ export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   const days = ['7', '30', '90', 'all'].includes(u.searchParams.get('days')) ? u.searchParams.get('days') : '30';
   const since = days === 'all' ? '1970-01-01' : new Date(Date.now() - (+days) * 86400e3).toISOString();
-  const q = (sql, ...a) => env.DB.prepare(sql).bind(since, ...a).all().then(r => r.results);
-  const one = (sql, ...a) => env.DB.prepare(sql).bind(since, ...a).first();
+  const breed = (u.searchParams.get('breed') || '').slice(0, 40);
+  // 犬種で絞り込むときは、results を「その犬種の行だけ」に置き換える
+  const tr = sql => sql.replace(/at >= \?/g, 'at >= ?1').replace(/FROM results\b/g, breed ? 'FROM (SELECT * FROM results WHERE breed = ?2)' : 'FROM results');
+  const run = sql => { const t = tr(sql); return env.DB.prepare(t).bind(...(t.includes('?2') ? [since, breed] : [since])); };
+  const q = sql => run(sql).all().then(r => r.results);
+  const one = sql => run(sql).first();
+  const qa = (sql, ...a) => env.DB.prepare(sql).bind(...a).all().then(r => r.results);
 
   const ev = await q("SELECT ev, kind, COUNT(*) n, COUNT(DISTINCT sid) u FROM events WHERE at >= ? GROUP BY ev, kind");
   const get = (e, k, f) => (ev.find(r => r.ev === e && (k === undefined || r.kind === k)) || {})[f || 'n'] || 0;
@@ -43,6 +48,21 @@ export async function onRequestGet({ request, env }) {
   const axisRows = AX.map(([l, i]) => ({ label: l, n: pairs.filter(r => r.ft[i] === r.gt[i]).reduce((s, r) => s + r.n, 0) }));
   const comboRows = pairs.slice(0, 15).map(r => ({ label: (NAMES[r.ft] || r.ft) + ' → ' + (NAMES[r.gt] || r.gt) + (r.ft === r.gt ? '（同じ）' : ''), n: r.n }));
   const dogs = (await one("SELECT COUNT(DISTINCT dog) n FROM results WHERE at >= ? AND dog != ''")) || {};
+  const allBreeds = await qa("SELECT breed b, COUNT(*) n FROM results WHERE at >= ? AND breed != '' GROUP BY breed ORDER BY n DESC LIMIT 60", since);
+  // 犬種の比較表（上位10犬種・絞り込みに関係なく全体から）
+  const topB = allBreeds.slice(0, 10).map(r => r.b);
+  const TAL_SHORT = { train: 'しつけ', family: '家族愛', stranger: '人なつこさ', focus: '集中', intel: '知能', hunting: '狩猟', herding: '牧畜', fetch: 'ボール', power: '瞬発力', endurance: '持久力', bold: '大胆さ', bark: '吠え' };
+  const cmpRows = [];
+  for (const b of topB) {
+    const rs = await qa("SELECT kind, type, mix, wolf, " + TALENTS.join(', ') + " FROM results WHERE at >= ? AND breed = ?", since, b);
+    const cnt = {}; rs.forEach(r => { cnt[r.type] = (cnt[r.type] || 0) + 1; });
+    const top3 = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x]).slice(0, 3).map(c => (NAMES[c] || c).replace(/^.*の/, '') + ' ' + Math.round(cnt[c] / rs.length * 100) + '%');
+    const d = rs.filter(r => r.kind === 'dna'); const w = d.filter(r => r.wolf != null);
+    cmpRows.push({ b, n: rs.length, dn: d.length, mix: rs.filter(r => r.mix).length, top3, wolf: w.length ? Math.round(w.reduce((s, r) => s + r.wolf, 0) / w.length) : null, tal: TALENTS.map(k => d.length ? Math.round(d.filter(r => r[k] === '非常に高い').length / d.length * 100) : null) });
+  }
+  // 無料の12問の答えの割合
+  const qd = await q("SELECT " + Array.from({ length: 12 }, (_, i) => [1, 2, 3, 4].map(v => 'SUM(q' + (i + 1) + ' = ' + v + ')').join(', ')).join(', ') + ", COUNT(*) n FROM results WHERE at >= ? AND kind = 'free'");
+  const qrows = (qd && qd[0]) ? QUIZ.map((qq, i) => { const vals = Object.values(qd[0]).slice(i * 4, i * 4 + 4).map(x => x || 0); return { q: qq, vals, t: vals.reduce((a, b) => a + b, 0) }; }) : [];
   const keys = TALENTS.concat(BEHAVIORS);
   const dist = {};
   for (const k of keys) dist[k] = await q('SELECT ' + k + ' w, COUNT(*) n FROM results WHERE at >= ? AND kind = \'dna\' AND ' + k + " != '' GROUP BY " + k);
@@ -85,9 +105,11 @@ table{border-collapse:collapse;width:100%}
 .none{color:#8A7E70;margin:0}
 .dlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.dl a{display:flex;flex-direction:column;gap:6px;background:#24316B;color:#fff;text-decoration:none;padding:14px 16px;border-radius:12px}.dl a b{font-size:15px}.dl a b:after{content:'  ↓';color:#FFD23F}.dl a span{font-size:12px;line-height:1.6;color:#C9D3FF}.dl a:hover{background:#2F3E85}
 .daily td,.daily th{padding:5px 8px;border-bottom:1px solid #EEE7DC;text-align:right;font-size:13px}.daily th:first-child,.daily td:first-child{text-align:left}
-.foot{font-size:12px;color:#6B5E50}
+.foot{font-size:12px;color:#6B5E50}.filter{background:#FFF3C4;color:#5A4500;padding:10px 20px;font-size:13px}.filter a{margin-left:8px;color:#24316B}.scroll{overflow-x:auto}.cmp th,.cmp td{white-space:nowrap}.cmp td.heat{text-align:center;min-width:0}.cmp a{color:#24316B}.quiz td.lr{font-size:12px;width:22%}.stack{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#EEE}.stack span{display:block;height:100%}
 </style></head><body>
-<header><h1>INUBTI 管理画面</h1><nav>${[['7', '7日'], ['30', '30日'], ['90', '90日'], ['all', 'すべて']].map(([k, l]) => '<a href="?days=' + k + '"' + (k === days ? ' class="on"' : '') + '>' + l + '</a>').join('')}</nav></header>
+<header><h1>INUBTI 管理画面</h1><nav>${[['7', '7日'], ['30', '30日'], ['90', '90日'], ['all', 'すべて']].map(([k, l]) => '<a href="?days=' + k + (breed ? '&breed=' + encodeURIComponent(breed) : '') + '"' + (k === days ? ' class="on"' : '') + '>' + l + '</a>').join('')}
+<form method="get" style="display:inline-flex;gap:6px;margin-left:10px;align-items:center"><input type="hidden" name="days" value="${days}"><select name="breed" onchange="this.form.submit()" style="padding:6px 10px;border-radius:999px;border:0;font-size:13px"><option value="">犬種：すべて</option>${allBreeds.map(r => '<option value="' + esc(r.b) + '"' + (r.b === breed ? ' selected' : '') + '>' + esc(r.b) + '（' + r.n + '）</option>').join('')}</select></form></nav></header>
+${breed ? '<div class="filter">犬種「' + esc(breed) + '」の鑑定だけで集計しています（訪問・キットへ・シェア・日ごとの動き・ページ表示は全体の数字です）。 <a href="?days=' + days + '">絞り込みを外す</a></div>' : ''}
 <main>
 <div class="cards">
 ${card('訪問', visits, 'ページを見た人（ブラウザ単位）')}
@@ -112,6 +134,8 @@ ${card('シェア画像', sum('share_open'), '保存 ' + sum('share_save') + '�
 <p class="foot" style="margin:0 0 12px">同じ子の、いちばん新しい無料とDNAの結果を比べています。数が少ないうちは参考程度に見てください。</p>
 <div class="two" style="gap:24px"><div><h2 style="font-size:14px">4文字ごとの一致率</h2>${pn ? bars(axisRows, pn, '#4C8C6E') : '<p class="none">まだデータがありません</p>'}</div>
 <div><h2 style="font-size:14px">よくある組み合わせ（ふだん → 素質）</h2>${bars(comboRows, pn, '#B07AA1')}</div></div></section>
+<section><h2>犬種の比較（上位10犬種・この期間の全体）</h2>${cmpRows.length ? '<div class="scroll"><table class="grid cmp"><tr><th>犬種</th><th>件数</th><th>ミックス</th><th>多い役（上位3）</th><th>ウルフ平均</th>' + TALENTS.map(k => '<th>' + TAL_SHORT[k] + '</th>').join('') + '</tr>' + cmpRows.map(r => '<tr><th><a href="?days=' + days + '&breed=' + encodeURIComponent(r.b) + '">' + esc(r.b) + '</a></th><td class="num">' + r.n + '</td><td class="num">' + pct(r.mix, r.n) + '</td><td>' + r.top3.map(esc).join('<br>') + '</td><td class="num">' + (r.wolf == null ? '―' : r.wolf + '%') + '</td>' + r.tal.map(v => '<td class="num heat" style="background:rgba(36,49,107,' + (v == null ? 0 : v / 100 * 0.55) + ');color:' + (v != null && v > 45 ? '#fff' : 'inherit') + '">' + (v == null ? '―' : v + '%') + '</td>').join('') + '</tr>').join('') + '</table></div><p class="foot">才能の列は、DNAの鑑定でその才能が「非常に高い」だった割合（DNA ' + '件数のうち）。犬種名を押すと、その犬種で絞り込みます。</p>' : '<p class="none">まだデータがありません</p>'}</section>
+<section><h2>無料の鑑定：12問の答えの割合（${nFree}件）</h2>${qrows.length && qrows[0].t ? '<table class="grid quiz"><tr><th>問い</th><th>左の答え</th><th style="width:40%"></th><th>右の答え</th></tr>' + qrows.map((r, i) => '<tr><th>問' + (i + 1) + '：' + esc(r.q[0]) + '</th><td class="lr">' + esc(r.q[1]) + '<br><b>' + pct(r.vals[0] + r.vals[1], r.t) + '</b></td><td><div class="stack">' + r.vals.map((v, j) => '<span style="width:' + (r.t ? v / r.t * 100 : 0) + '%;background:' + ['#F29A3E', '#F7C58F', '#A9B8E8', '#24316B'][j] + '" title="' + ['左にとても近い', '左にやや近い', '右にやや近い', '右にとても近い'][j] + ' ' + pct(v, r.t) + '"></span>').join('') + '</div></td><td class="lr">' + esc(r.q[2]) + '<br><b>' + pct(r.vals[2] + r.vals[3], r.t) + '</b></td></tr>').join('') + '</table><p class="foot">棒の色：濃いオレンジ＝左にとても近い／うすいオレンジ＝左にやや近い／うすい紺＝右にやや近い／紺＝右にとても近い</p>' : '<p class="none">まだデータがありません</p>'}</section>
 <section><h2>DNAの検査結果：才能（${nDna}件）</h2>${distTable(TALENTS, TALENT_W)}</section>
 <section><h2>DNAの検査結果：行動</h2>${distTable(['altitude'], ALT_W)}${distTable(BEHAVIORS.filter(k => k !== 'altitude'), BEH_W)}</section>
 <div class="two">
