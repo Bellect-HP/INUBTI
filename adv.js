@@ -53,8 +53,8 @@ function summary(c,d,v,name){
   if(top.length)t+=(S.length?'とくに、':'どちらかといえば、')+top.map(function(k){return GOOD[k];}).join('ところと、')+(S.length?'ところが目立ちます。':'ところが強みです。');
   else t+='どの才能もバランスよく持っていて、いろいろなことを楽しめるタイプです。';
   var hi=[],mid=[];BEH.forEach(function(b){if(v[b[0]]===3)hi.push(b[1]);else if(v[b[0]]===2)mid.push(b[1]);});
-  if(hi.length)t+='一方で、'+hi.slice(0,3).join('・')+'は苦手なほう。';
-  else if(mid.length)t+=mid.slice(0,2).join('・')+'は、少し苦手なところがありそうです。';
+  if(hi.length)t+='一方で、'+hi.slice(0,3).join('・')+(hi.length>3?'など':'')+'は苦手なほう。';
+  else if(mid.length)t+=mid.slice(0,2).join('・')+(mid.length>2?'など':'')+'は、少し苦手なところがありそうです。';
   else t+='苦手なものが少なく、おおらかに過ごせそうです。';
   if(v.sep===3&&(v.family===4||v.stranger===4))t+=(c[1]==='L'?'にぎやかに見えて、':'マイペースに見えて、')+'じつは家族がそばにいる安心感を大切にする子かもしれません。';
   else if(v.bold===4&&(v.loud===3||v.newdog===3))t+='大胆なところと慎重なところ、両方をあわせ持った子です。';

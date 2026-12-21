@@ -108,6 +108,7 @@ if(V.vet===3)add('動物病院では緊張しやすい傾向があります。�
 if(V.newdog===3)add('知らない犬には慎重になりやすい傾向があります。ドッグランよりも、相性のよい特定の犬友だちとゆっくり交流するのが向いています。');
 if(V.groom===3)add('お手入れが苦手な傾向があります。ブラシを見せてはおやつ、少し触ってはおやつと、短い時間で「いいこと」と結びつけていきましょう。');
 if(V.bark>=3)add('声で気持ちを伝えやすい子です。吠えたときに何を伝えたいのかを観察し、要求が満たされる前に静かになったらほめる、を繰り返してみてください。');
+if(!hints.length&&[V.sep,V.loud,V.vet,V.newdog,V.groom].indexOf(2)>=0)add('どれも「ときどき」程度なので、大きく気にしすぎなくて大丈夫。苦手な場面では、少しずつ慣らしてあげてください。');
 if(!hints.length)add('検査結果の中には、とくに気をつけたい項目は見当たりませんでした。苦手がはっきり出ていないぶん、いろいろな場面に落ち着いて向き合いやすい子です。');
 if(hints.length){
  html+='<div style="background: #FFFFFF; border: 3px solid #3A2414; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">'
