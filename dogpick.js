@@ -47,7 +47,7 @@ function go(){
   /* 統計のお知らせ */
   var sn=document.createElement('p');
   sn.setAttribute('style','margin: 0; font-size: 12px; font-weight: 700; text-align: center; color: #C9D3FF; line-height: 1.6');
-  sn.textContent='入力した内容は、名前など、どの子かわかる情報を除いて集計し、INUBTIの改善に使います。';
+  sn.textContent='入力した内容は、名前など、どの子かわかる情報を除いて集計し、INUBTIの改善や、今後の企画の参考にします。';
   sb.parentNode.insertBefore(sn,sb.nextSibling);
   /* 入力を始めたら1回だけ記録 */
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-k]');if(b&&window.INUBTI_LOG)INUBTI_LOG.start('dna');},true);
