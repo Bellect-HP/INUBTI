@@ -36,6 +36,8 @@ export async function onRequestGet({ request, env }) {
   const brAns = (await one("SELECT COUNT(*) n, SUM(mix) m FROM results WHERE at >= ? AND breed != ''")) || {};
   const titles = await q("SELECT title t, COUNT(*) n FROM results WHERE at >= ? AND kind = 'dna' AND title != '' GROUP BY title ORDER BY n DESC");
   const wolf = (await one("SELECT COUNT(wolf) n, SUM(wolf < 50) a, SUM(wolf >= 50 AND wolf < 85) b, SUM(wolf >= 85) c, ROUND(AVG(wolf), 1) avg FROM results WHERE at >= ? AND kind = 'dna'")) || {};
+  const pair = (await one("WITH f AS (SELECT dog, type FROM results r WHERE at >= ? AND kind = 'free' AND dog != '' AND id = (SELECT MAX(id) FROM results x WHERE x.dog = r.dog AND x.kind = 'free')), g AS (SELECT dog, type FROM results r WHERE kind = 'dna' AND dog != '' AND id = (SELECT MAX(id) FROM results x WHERE x.dog = r.dog AND x.kind = 'dna')) SELECT COUNT(*) n, SUM(f.type = g.type) same FROM f JOIN g ON f.dog = g.dog")) || {};
+  const dogs = (await one("SELECT COUNT(DISTINCT dog) n FROM results WHERE at >= ? AND dog != ''")) || {};
   const keys = TALENTS.concat(BEHAVIORS);
   const dist = {};
   for (const k of keys) dist[k] = await q('SELECT ' + k + ' w, COUNT(*) n FROM results WHERE at >= ? AND kind = \'dna\' AND ' + k + " != '' GROUP BY " + k);
@@ -86,6 +88,8 @@ table{border-collapse:collapse;width:100%}
 ${card('訪問', visits, 'ページを見た人（ブラウザ単位）')}
 ${card('無料の鑑定', nFree + '件', '始めた人のうち ' + pct(fd, fs) + ' が完了')}
 ${card('DNAの鑑定', nDna + '件', '始めた人のうち ' + pct(dd, ds) + ' が完了')}
+${card('鑑定された子', (dogs.n || 0) + '匹', '端末ごとの番号で数えた数')}
+${card('無料とDNAの両方', (pair.n || 0) + '匹', 'うち役が同じ ' + pct(pair.same || 0, pair.n || 0))}
 ${card('キットのページへ', sum('kit_out'), '押した回数')}
 ${card('シェア画像', sum('share_open'), '保存 ' + sum('share_save') + '・シェア ' + sum('share_send'))}
 </div>

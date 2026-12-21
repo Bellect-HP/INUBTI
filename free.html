@@ -118,7 +118,7 @@ QUIZ.forEach(function(q,n){var v=ans[n];if(v==null)return;sum[q[0]]+=q[0]==='D'?
 var ax={A:sum.A/3,L:sum.L/3,S:sum.S/3,D:sum.D/3};
 var _res=judge(ax,{A:2.5,L:2.5,S:2.5,D:2.5},{A:1/3,L:1/3,S:1/3,D:1/3},true,mild);
 var _b=window._breedBox?_breedBox.read():{};try{if(window.INUBTI)INUBTI.setBreed(_b);}catch(e){}
-try{if(window.INUBTI_LOG)INUBTI_LOG.done('free',{type:_res.main,sub:_res.sub,answers:ans,breed:_b.breed||'',breed2:_b.breed2||'',mix:!!_b.mix});}catch(e){}
+try{if(window.INUBTI_LOG)INUBTI_LOG.done('free',{dog:(window.INUBTI&&INUBTI.aid())||'',type:_res.main,sub:_res.sub,answers:ans,breed:_b.breed||'',breed2:_b.breed2||'',mix:!!_b.mix});}catch(e){}
 goResult(_res,'quiz');};
 try{if(window.INUBTI_BREED){window._breedBox=INUBTI_BREED.build('free');document.getElementById('breedslot').appendChild(_breedBox);}}catch(e){}
 render();

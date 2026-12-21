@@ -25,6 +25,7 @@ export async function ensure(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS ev_at ON events(at)'),
     db.prepare('CREATE INDEX IF NOT EXISTS rs_at ON results(at)')
   ]);
+  try { await db.prepare('ALTER TABLE results ADD COLUMN dog TEXT').run(); } catch (e) {}
   ready = true;
 }
 export function str(v, n) { return typeof v === 'string' ? v.slice(0, n || 40) : ''; }

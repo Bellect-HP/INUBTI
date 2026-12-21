@@ -7,8 +7,10 @@ function cur(d){
   var g=null;
   if(d.cur){for(var i=0;i<d.dogs.length;i++){if(d.dogs[i].id===d.cur)g=d.dogs[i];}}
   if(!g){g={id:'d'+Date.now()+Math.floor(Math.random()*1000),name:''};d.dogs.push(g);d.cur=g.id;}
+  if(!g.aid)g.aid=rid();
   return g;
 }
+function rid(){var c='abcdefghijkmnpqrstuvwxyz23456789',s='';for(var i=0;i<10;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
 function today(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);}
 window.INUBTI={
   save:function(kind,res){
@@ -18,13 +20,14 @@ window.INUBTI={
     write(d);return g;
   },
   setBreed:function(b){var d=read(),g=cur(d);if(b&&(b.breed||b.breed2))g.breed={b1:b.breed||'',b2:b.breed2||'',mix:!!b.mix};write(d);},
+  aid:function(){var d=read(),g=cur(d);write(d);return g.aid;},
   get:function(){var d=read();if(!d.dogs.length)return null;
     var g=null;for(var i=0;i<d.dogs.length;i++){if(d.dogs[i].id===d.cur)g=d.dogs[i];}
     return g||d.dogs[d.dogs.length-1];},
   dogs:function(){return read().dogs;},
   select:function(id){var d=read();d.cur=id;write(d);},
   rename:function(id,name){var d=read();for(var i=0;i<d.dogs.length;i++){if(d.dogs[i].id===id)d.dogs[i].name=name;}write(d);},
-  add:function(name){var d=read(),g={id:'d'+Date.now()+Math.floor(Math.random()*1000),name:name||''};d.dogs.push(g);d.cur=g.id;write(d);return g;},
+  add:function(name){var d=read(),g={id:'d'+Date.now()+Math.floor(Math.random()*1000),name:name||'',aid:rid()};d.dogs.push(g);d.cur=g.id;write(d);return g;},
   remove:function(id){try{['inubti.v1.dnavals','inubti.v1.dnawords'].forEach(function(k){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o[id]!==undefined){delete o[id];localStorage.setItem(k,JSON.stringify(o));}});}catch(e){}try{var d=read();d.dogs=(d.dogs||[]).filter(function(g){return g.id!==id;});if(d.cur===id)d.cur=(d.dogs[0]||{}).id||null;write(d);}catch(e){}},
   clear:function(){try{localStorage.removeItem(K);localStorage.removeItem('inubti.v1.dnavals');localStorage.removeItem('inubti.v1.dnawords');}catch(e){}}
 };

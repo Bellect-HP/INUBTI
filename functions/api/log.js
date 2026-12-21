@@ -26,10 +26,10 @@ export async function onRequestPost({ request, env }) {
       const v = d.vals && typeof d.vals === 'object' ? d.vals : {};
       const a = Array.isArray(d.answers) ? d.answers : [];
       const keys = TALENTS.concat(BEHAVIORS);
-      const cols = ['at','kind','sid','type','sub','title','titles_other','breed','breed2','mix','wolf']
+      const cols = ['dog','at','kind','sid','type','sub','title','titles_other','breed','breed2','mix','wolf']
         .concat(keys).concat(Array.from({ length: 12 }, (_, i) => 'q' + (i + 1)));
       const wolf = typeof v.wolf === 'number' && v.wolf >= 0 && v.wolf <= 100 ? v.wolf : null;
-      const vals = [at, kind, str(d.sid, 30), d.type, TYPE.test(d.sub || '') ? d.sub : '', str(d.title, 20), str(d.titles_other, 200),
+      const vals = [/^[a-z0-9]{6,16}$/.test(d.dog || '') ? d.dog : '', at, kind, str(d.sid, 30), d.type, TYPE.test(d.sub || '') ? d.sub : '', str(d.title, 20), str(d.titles_other, 200),
         str(d.breed, 40), str(d.breed2, 40), d.mix ? 1 : 0, kind === 'dna' ? wolf : null]
         .concat(keys.map(k => kind === 'dna' ? word(k, v[k]) : ''))
         .concat(Array.from({ length: 12 }, (_, i) => kind === 'free' && [1, 2, 3, 4].includes(a[i]) ? a[i] : null));

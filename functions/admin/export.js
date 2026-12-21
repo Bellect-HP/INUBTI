@@ -20,14 +20,14 @@ export async function onRequestGet({ request, env }) {
     name = '動きの記録';
   } else if (t === 'free') {
     const { results } = await env.DB.prepare("SELECT * FROM results WHERE kind = 'free' ORDER BY id").all();
-    head = ['日時（日本時間）', '役', '役の名前', 'サブタイプ', '犬種', '2つ目の犬種', 'ミックス'].concat(QUIZ.map((q, i) => '問' + (i + 1) + '：' + q[0]));
-    rows = results.map(r => [jst(r.at), r.type, NAMES[r.type] || '', r.sub, r.breed, r.breed2, r.mix ? 'はい' : 'いいえ'].concat(QUIZ.map((q, i) => answer(i, r['q' + (i + 1)]))));
+    head = ['日時（日本時間）', '子の番号', '役', '役の名前', 'サブタイプ', '犬種', '2つ目の犬種', 'ミックス'].concat(QUIZ.map((q, i) => '問' + (i + 1) + '：' + q[0]));
+    rows = results.map(r => [jst(r.at), r.dog || '', r.type, NAMES[r.type] || '', r.sub, r.breed, r.breed2, r.mix ? 'はい' : 'いいえ'].concat(QUIZ.map((q, i) => answer(i, r['q' + (i + 1)]))));
     name = '無料の鑑定結果';
   } else {
     const keys = TALENTS.concat(BEHAVIORS);
     const { results } = await env.DB.prepare("SELECT * FROM results WHERE kind = 'dna' ORDER BY id").all();
-    head = ['日時（日本時間）', '役', '役の名前', 'サブタイプ', '称号', 'ほかの称号', '犬種', '2つ目の犬種', 'ミックス', 'ウルフスコア（%）', 'オオカミのなごり'].concat(keys.map(k => LABEL[k]));
-    rows = results.map(r => [jst(r.at), r.type, NAMES[r.type] || '', r.sub, r.title, r.titles_other, r.breed, r.breed2, r.mix ? 'はい' : 'いいえ', r.wolf, stars(r.wolf)].concat(keys.map(k => r[k])));
+    head = ['日時（日本時間）', '子の番号', '役', '役の名前', 'サブタイプ', '称号', 'ほかの称号', '犬種', '2つ目の犬種', 'ミックス', 'ウルフスコア（%）', 'オオカミのなごり'].concat(keys.map(k => LABEL[k]));
+    rows = results.map(r => [jst(r.at), r.dog || '', r.type, NAMES[r.type] || '', r.sub, r.title, r.titles_other, r.breed, r.breed2, r.mix ? 'はい' : 'いいえ', r.wolf, stars(r.wolf)].concat(keys.map(k => r[k])));
     name = 'DNAの鑑定結果';
   }
   const body = '\ufeff' + [head].concat(rows).map(r => r.map(cell).join(',')).join('\r\n');
