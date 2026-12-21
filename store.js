@@ -17,6 +17,7 @@ window.INUBTI={
     g[k]={type:res.main,sub:res.sub,at:today()};
     write(d);return g;
   },
+  setBreed:function(b){var d=read(),g=cur(d);if(b&&(b.breed||b.breed2))g.breed={b1:b.breed||'',b2:b.breed2||'',mix:!!b.mix};write(d);},
   get:function(){var d=read();if(!d.dogs.length)return null;
     var g=null;for(var i=0;i<d.dogs.length;i++){if(d.dogs[i].id===d.cur)g=d.dogs[i];}
     return g||d.dogs[d.dogs.length-1];},

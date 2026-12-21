@@ -32,6 +32,26 @@ function go(){
   }
   inp.addEventListener('input',readWolf);
 
+  /* 犬種（任意） */
+  var bbox=null;
+  if(window.INUBTI_BREED){
+    var bc=document.createElement('div');
+    bc.setAttribute('style',CARD);
+    bc.innerHTML='<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="'+H2+'">'+PAW+'犬種</h2>'
+     +'<div style="font-size: 12px; font-weight: 900; background: #FFF7E3; border: 2px solid '+L+'; border-radius: 999px; padding: 2px 10px">任意</div></div>'
+     +'<p style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.7">レポートの「犬種」で、割合が多かった犬種を選んでください。</p>';
+    bbox=INUBTI_BREED.build('dna');bc.appendChild(bbox);
+    var bn=document.createElement('p');bn.setAttribute('style','margin: 0; font-size: 12px; font-weight: 700; color: rgba(58,36,20,.7); line-height: 1.6');bn.textContent='役の判定には使いません。';bc.appendChild(bn);
+    sb.parentNode.insertBefore(bc,sb);
+  }
+  /* 統計のお知らせ */
+  var sn=document.createElement('p');
+  sn.setAttribute('style','margin: 0; font-size: 12px; font-weight: 700; text-align: center; color: #C9D3FF; line-height: 1.6');
+  sn.textContent='入力した内容は、名前など、どの子かわかる情報を除いて集計し、INUBTIの改善に使います。';
+  sb.parentNode.insertBefore(sn,sb.nextSibling);
+  /* 入力を始めたら1回だけ記録 */
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-k]');if(b&&window.INUBTI_LOG)INUBTI_LOG.start('dna');},true);
+
   /* どの子の鑑定？ */
   var dogs=[];try{dogs=(INUBTI.dogs()||[]).filter(function(g){return g.name||g.free||g.dna;});}catch(e){}
   var chosen=null;
@@ -73,6 +93,8 @@ function go(){
       if(!chosen){e.preventDefault();e.stopPropagation();var n=document.getElementById('picknote');n.style.display='block';document.getElementById('dogpick').scrollIntoView({block:'center',behavior:'smooth'});return;}
       try{if(chosen==='new')INUBTI.add('');else INUBTI.select(chosen);}catch(err){}
     }
+    try{if(bbox)INUBTI.setBreed(bbox.read());}catch(err){}
+    try{if(window.INUBTI_LOG)INUBTI_LOG.dnaPending();}catch(err){}
   },true);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();

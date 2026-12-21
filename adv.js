@@ -201,6 +201,7 @@ function go(){
   if(!v&&owner&&id&&savedV[id])v=savedV[id];
   var w=v?compute(c,v):(owner&&id&&savedW[id]&&savedW[id].type===c?savedW[id]:null);
   if(fresh&&id&&w){savedW[id]=Object.assign({type:c},w);wr(KW,savedW);}
+  try{if(fresh&&w&&window.INUBTI_LOG&&INUBTI_LOG.dnaTake()){var _br=(g&&g.breed)||{};INUBTI_LOG.done('dna',{type:c,sub:R.sub||'',title:w.title||'',titles_other:(w.others||[]).join('・'),vals:v,breed:_br.b1||'',breed2:_br.b2||'',mix:!!_br.mix});}}catch(e){}
   var full=!!v;
 
   /* 冒険の書 */
