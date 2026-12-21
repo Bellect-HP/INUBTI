@@ -9,6 +9,7 @@ function pick(){
   var dogs=[];try{dogs=(INUBTI.dogs()||[]).filter(function(g){return g.name||g.free||g.dna;});}catch(e){}
   if(!dogs.length)return;
   var want=new URLSearchParams(location.search).get('dog');
+  if(want==='new'){try{INUBTI.add('');}catch(e){}return;}
   if(want&&dogs.some(function(g){return g.id===want;})){try{INUBTI.select(want);}catch(e){}return;}
   var ov=document.createElement('div');
   ov.setAttribute('style','position: fixed; inset: 0; z-index: 1000; background: rgba(26,16,8,.82); display: flex; align-items: center; justify-content: center; padding: 24px');
@@ -54,7 +55,7 @@ function result(){
     return;
   }
   /* DNAの鑑定がまだ：何がわかるかを鍵つきで見せる */
-  var a=sec.querySelector('a[href^="dna.html"]');
+  var a=Array.prototype.filter.call(sec.querySelectorAll('a[href]'),function(x){return /^\/?dna(\.html)?([?#]|$)/.test(x.getAttribute('href'));})[0];
   if(a&&id)a.setAttribute('href','dna.html?dog='+encodeURIComponent(id));
   var items=[['称号','いちばんの才能から決まる名前'],['ステータス','12の才能をS・A・Bで'],['固有スキル','生まれ持った特技とクエスト'],['弱点','苦手なもの'],['オオカミのなごり','祖先の面影の濃さ']];
   var box='<div style="background: #121A3D; border: 3px solid #FFD23F; border-radius: 14px; box-shadow: 0 0 0 3px '+L+'; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; color: #FFF7E3">'

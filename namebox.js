@@ -39,10 +39,10 @@ function go(){
       box.innerHTML='<div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px">'+
         '<span style="font-size: 14px; font-weight: 900; color:'+ink+'">'+esc(g.name)+'の鑑定結果'+(demo?'（サンプル）':'')+'</span>'+
         '<button type="button" id="nb-edit" style="min-height: 32px; padding: 0 12px; background: transparent; border: 2px solid '+line+'; border-radius: 999px; font-size: 12px; font-weight: 900; color: '+ink+'; cursor: pointer">名前を変える</button>'+
-        (demo?'':'<a href="'+addPage+'" id="nb-add" style="min-height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border: 2px solid '+line+'; border-radius: 999px; font-size: 12px; font-weight: 900; color: '+ink+'; text-decoration: none">別の子を鑑定する</a>'+
+        (demo?'':'<a href="'+addPage+'?dog=new" id="nb-add" style="min-height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border: 2px solid '+line+'; border-radius: 999px; font-size: 12px; font-weight: 900; color: '+ink+'; text-decoration: none">別の子を鑑定する</a>'+
         '<button type="button" id="nb-del" style="min-height: 32px; padding: 0 12px; background: transparent; border: 2px solid '+line+'; border-radius: 999px; font-size: 12px; font-weight: 900; color: '+ink+'; opacity: .75; cursor: pointer">この子の記録を消す</button>')+'</div>';
       document.getElementById('nb-edit').onclick=function(){g.name='';edit();};
-      if(!demo){document.getElementById('nb-add').onclick=function(e){e.preventDefault();try{INUBTI.add('');}catch(err){}location.href=addPage;};
+      if(!demo){
       document.getElementById('nb-del').onclick=function(){
         INUBTI_ASK((g.name||'うちの子')+'の鑑定結果とお名前を、この端末から消します。元には戻せません。','消す',function(){
           try{if(g.id)INUBTI.remove(g.id);}catch(err){}

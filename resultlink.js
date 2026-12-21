@@ -2,12 +2,13 @@
 (function(){
 var ICON='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2414" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c1-2 2.4-3 4-3s3 1 4 3"/></svg>';
 var ITEM='display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 2px solid #3A2414; font-size: 13px; font-weight: 900; color: #3A2414; text-decoration: none';
+function q(r){return r&&r.type?'?type='+encodeURIComponent(r.type)+(r.sub?'&sub='+encodeURIComponent(r.sub):''):'';}
 function go(){
   var dogs=[];try{dogs=INUBTI.dogs()||[];}catch(e){}
   var list=[];
   dogs.forEach(function(g){
-    if(g.dna)list.push({id:g.id,name:g.name,page:'result-dna.html',label:'DNAの鑑定結果'});
-    if(g.free)list.push({id:g.id,name:g.name,page:'result.html',label:'ふだんの鑑定結果'});
+    if(g.dna)list.push({id:g.id,name:g.name,page:'result-dna.html'+q(g.dna),label:'DNAの鑑定結果'});
+    if(g.free)list.push({id:g.id,name:g.name,page:'result.html'+q(g.free),label:'ふだんの鑑定結果'});
   });
   if(!list.length)return;
   var sp=document.querySelector('header > span:empty');
@@ -20,7 +21,7 @@ function go(){
   a.innerHTML=ICON+'結果';
 
   if(list.length===1&&!multi){
-    if(list[0].page===here)return;
+    if(list[0].page.split('?')[0]===here)return;
     a.href=list[0].page; sp.replaceWith(a); return;
   }
 

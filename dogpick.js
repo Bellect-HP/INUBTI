@@ -82,7 +82,8 @@ function go(){
       box.querySelector('#picknote').style.display='none';
     }
     Array.prototype.forEach.call(bs,function(b){b.onclick=function(){pick(b.getAttribute('data-dog'));};});
-    if(want&&dogs.some(function(g){return g.id===want;}))pick(want);
+    if(want==='new')pick('new');
+    else if(want&&dogs.some(function(g){return g.id===want;}))pick(want);
   }
 
   /* 送信前の確認（本来の判定処理より先に動く） */
