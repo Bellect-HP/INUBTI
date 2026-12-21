@@ -55,8 +55,15 @@ function go(){
       '<div style="display: flex; gap: 8px; width: 100%; max-width: 320px">'+
       '<input id="nb-input" type="text" maxlength="12" placeholder="モカ" style="flex: 1 1 auto; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; background: '+field+'; color: '+ink+'; border: 3px solid '+line+'; border-radius: 12px; font-size: 15px; font-weight: 700">'+
       '<button type="button" id="nb-save" style="flex: none; min-height: 44px; padding: 0 18px; background: #FFD23F; border: 3px solid #3A2414; border-radius: 12px; box-shadow: 0 3px 0 #3A2414; font-size: 14px; font-weight: 900; color: #3A2414; cursor: pointer">決定</button>'+
-      '</div></div>';
+      '</div>'+
+      ((!demo&&g.id)?'<button type="button" id="nb-del" style="min-height: 32px; padding: 0 12px; background: transparent; border: 2px solid '+line+'; border-radius: 999px; font-size: 12px; font-weight: 900; color: '+ink+'; opacity: .75; cursor: pointer">この子の記録を消す</button>':'')+
+      '</div>';
     var inp=document.getElementById('nb-input');
+    var del=document.getElementById('nb-del');
+    if(del)del.onclick=function(){
+      INUBTI_ASK('この子の鑑定結果を、この端末から消します。元には戻せません。','消す',function(){
+        try{INUBTI.remove(g.id);}catch(err){}
+        location.href='index.html';});};
     function save(){
       var v=(inp.value||'').trim();
       if(!v)return;
