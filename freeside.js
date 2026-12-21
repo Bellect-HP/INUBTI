@@ -65,7 +65,7 @@ function result(){
 }
 
 function go(){
-  if(/free\.html/.test(location.pathname)||document.title.indexOf('無料で鑑定する')===0)pick();
+  if(/\/free(\.html)?$/.test(location.pathname)||document.title.indexOf('無料で鑑定する')===0)pick();
   else result();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();

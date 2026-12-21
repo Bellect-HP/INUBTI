@@ -1,7 +1,7 @@
 /* 結果ページ：この子に名前をつける／別の子を鑑定する */
 /* この結果ページが「どの子のものか」を判定する（サンプル・他人の結果に、端末の子の名前を出さない） */
 window.INUBTI_WHOSE=function(){
-  var isDna=/result-dna\.html$/.test(location.pathname);
+  var isDna=/\/result-dna(\.html)?$/.test(location.pathname);
   if(isDna&&window.ADV_DEMO)return {mode:'demo',name:window.ADV_DEMO.name||''};
   var c=(new URLSearchParams(location.search).get('type')||'').toUpperCase();
   var S={};try{S=JSON.parse(sessionStorage.getItem('inubti')||'{}');}catch(e){}
@@ -23,7 +23,7 @@ function go(){
   var demo=W.mode==='demo';
   var g=demo?{id:null,name:W.name}:(W.g||null);
   if(!g)g={id:null,name:''};
-  var addPage=(location.pathname.split('/').pop()||'')==='result-dna.html'?'dna.html':'free.html';
+  var addPage=/\/result-dna(\.html)?$/.test(location.pathname)?'dna.html':'free.html';
   var ink=dark?'#FFF7E3':'#3A2414';
   var line=dark?'rgba(255,247,227,.35)':'#3A2414';
   var field=dark?'rgba(255,255,255,.12)':'#FFFFFF';

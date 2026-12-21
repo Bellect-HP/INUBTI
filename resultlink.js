@@ -12,7 +12,7 @@ function go(){
   if(!list.length)return;
   var sp=document.querySelector('header > span:empty');
   if(!sp)return;
-  var here=(location.pathname.split('/').pop()||'index.html');
+  var here=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')+'.html';
   var multi=dogs.filter(function(g){return g.dna||g.free;}).length>1;
 
   var a=document.createElement('a');

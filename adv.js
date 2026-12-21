@@ -248,7 +248,7 @@ function go(){
   var tc=document.getElementById('tc');
   Array.prototype.slice.call(tc.children).forEach(function(el){
     if(el.textContent.indexOf('おすすめの遊び')>=0)el.remove();
-    else if(el.tagName==='A'&&(el.getAttribute('href')||'').indexOf('result.html')===0)el.remove();
+    else if(el.tagName==='A'&&/^\/?result(\.html)?([?#]|$)/.test(el.getAttribute('href')||''))el.remove();
   });
   var hint=null;
   var rest=Array.prototype.slice.call(tc.children).filter(function(el){if(el.textContent.indexOf('暮らしのヒント')>=0){hint=el;return false;}return true;});
