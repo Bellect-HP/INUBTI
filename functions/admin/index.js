@@ -37,6 +37,11 @@ export async function onRequestGet({ request, env }) {
   const titles = await q("SELECT title t, COUNT(*) n FROM results WHERE at >= ? AND kind = 'dna' AND title != '' GROUP BY title ORDER BY n DESC");
   const wolf = (await one("SELECT COUNT(wolf) n, SUM(wolf < 50) a, SUM(wolf >= 50 AND wolf < 85) b, SUM(wolf >= 85) c, ROUND(AVG(wolf), 1) avg FROM results WHERE at >= ? AND kind = 'dna'")) || {};
   const pair = (await one("WITH f AS (SELECT dog, type FROM results r WHERE at >= ? AND kind = 'free' AND dog != '' AND id = (SELECT MAX(id) FROM results x WHERE x.dog = r.dog AND x.kind = 'free')), g AS (SELECT dog, type FROM results r WHERE kind = 'dna' AND dog != '' AND id = (SELECT MAX(id) FROM results x WHERE x.dog = r.dog AND x.kind = 'dna')) SELECT COUNT(*) n, SUM(f.type = g.type) same FROM f JOIN g ON f.dog = g.dog")) || {};
+  const pairs = await q("WITH f AS (SELECT dog, type FROM results r WHERE at >= ? AND kind = 'free' AND dog != '' AND id = (SELECT MAX(id) FROM results x WHERE x.dog = r.dog AND x.kind = 'free')), g AS (SELECT dog, type FROM results r WHERE kind = 'dna' AND dog != '' AND id = (SELECT MAX(id) FROM results x WHERE x.dog = r.dog AND x.kind = 'dna')) SELECT f.type ft, g.type gt, COUNT(*) n FROM f JOIN g ON f.dog = g.dog GROUP BY ft, gt ORDER BY n DESC");
+  const pn = pairs.reduce((s, r) => s + r.n, 0);
+  const AX = [['活動性（A/C）', 0], ['愛着・社交性（L/I）', 1], ['学習・集中（S/F）', 2], ['繊細さ（D/B）', 3]];
+  const axisRows = AX.map(([l, i]) => ({ label: l, n: pairs.filter(r => r.ft[i] === r.gt[i]).reduce((s, r) => s + r.n, 0) }));
+  const comboRows = pairs.slice(0, 15).map(r => ({ label: (NAMES[r.ft] || r.ft) + ' → ' + (NAMES[r.gt] || r.gt) + (r.ft === r.gt ? '（同じ）' : ''), n: r.n }));
   const dogs = (await one("SELECT COUNT(DISTINCT dog) n FROM results WHERE at >= ? AND dog != ''")) || {};
   const keys = TALENTS.concat(BEHAVIORS);
   const dist = {};
@@ -72,7 +77,7 @@ h2{margin:0 0 12px;font-size:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.two{grid-template-columns:1fr}}
 table{border-collapse:collapse;width:100%}
 .bars th{text-align:left;font-weight:500;padding:4px 8px 4px 0;white-space:nowrap;font-size:13px;width:1%}
-.bars td{padding:4px 0}.bar{height:14px;border-radius:4px}
+.bars td{padding:4px 0}.bars td:nth-child(2){width:100%;padding:4px 8px}.bar{height:14px;border-radius:4px;min-width:2px}.bars td.num{padding-left:12px}
 .num{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}.sub{color:#6B5E50;font-size:12px}
 .grid th,.grid td{border-bottom:1px solid #EEE7DC;padding:6px 8px;font-size:13px;text-align:left}
 .grid td{position:relative;min-width:70px}.cellbar{position:absolute;left:0;top:4px;bottom:4px;background:#FFE7A3;border-radius:3px;z-index:0}.grid td span:last-child{position:relative}
@@ -103,6 +108,10 @@ ${card('シェア画像', sum('share_open'), '保存 ' + sum('share_save') + '�
 <section><h2>犬種ごとに多い役（上位8犬種）</h2>${btTable}
 <h2 style="margin-top:18px">DNAの称号</h2>${bars(titles.map(r => ({ label: r.t, n: r.n })), nDna, '#C9A227')}</section>
 </div>
+<section><h2>ふだんの顔（無料）と生まれ持った素質（DNA）の比較（両方やった子 ${pn}匹）</h2>
+<p class="foot" style="margin:0 0 12px">同じ子の、いちばん新しい無料とDNAの結果を比べています。数が少ないうちは参考程度に見てください。</p>
+<div class="two" style="gap:24px"><div><h2 style="font-size:14px">4文字ごとの一致率</h2>${pn ? bars(axisRows, pn, '#4C8C6E') : '<p class="none">まだデータがありません</p>'}</div>
+<div><h2 style="font-size:14px">よくある組み合わせ（ふだん → 素質）</h2>${bars(comboRows, pn, '#B07AA1')}</div></div></section>
 <section><h2>DNAの検査結果：才能（${nDna}件）</h2>${distTable(TALENTS, TALENT_W)}</section>
 <section><h2>DNAの検査結果：行動</h2>${distTable(['altitude'], ALT_W)}${distTable(BEHAVIORS.filter(k => k !== 'altitude'), BEH_W)}</section>
 <div class="two">
